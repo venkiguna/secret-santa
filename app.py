@@ -91,3 +91,18 @@ if st.button(
             )
 
             st.balloons()
+st.set_page_config(
+    page_title="Secret Santa 2026",
+    page_icon="??",
+    initial_sidebar_state="collapsed"
+)
+
+hide = """
+<style>
+#MainMenu {visibility:hidden;}
+footer {visibility:hidden;}
+header {visibility:hidden;}
+</style>
+"""
+
+st.markdown(hide, unsafe_allow_html=True)            
