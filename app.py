@@ -8,39 +8,86 @@ st.set_page_config(
     page_icon="??"
 )
 
-token = st.query_params.get("token")
-
-if not token:
-    st.title("?? Secret Santa")
-    st.warning(
-        "Please use the Secret Santa link sent to you."
-    )
-    st.stop()
-
-df = pd.read_excel(FILE)
-
-match = df[df["Token"] == token]
-
-if match.empty:
-    st.error(
-        "Invalid Secret Santa Link"
-    )
-    st.stop()
-
-name = match.iloc[0]["Name"]
-assigned = match.iloc[0]["AssignedPerson"]
-
 st.title("?? Secret Santa")
 
-st.write(
-    f"Welcome **{name}**"
+name = st.text_input(
+    "Enter Name"
+)
+
+ntbi = st.text_input(
+    "Enter NTBI"
 )
 
 if st.button(
     "Reveal My Assignment"
 ):
-    st.success(
-        f"?? Your Secret Santa Target: {assigned}"
-    )
 
-    st.balloons()
+    df = pd.read_excel(FILE)
+
+    row = df[
+        (
+            df["Name"]
+            .astype(str)
+            .str.lower()
+            ==
+            name.lower()
+        )
+        &
+        (
+            df["NTBI"]
+            .astype(str)
+            ==
+            ntbi
+        )
+    ]
+
+    if row.empty:
+
+        st.error(
+            "Invalid Name or NTBI"
+        )
+
+    else:
+
+        idx = row.index[0]
+
+        viewed = str(
+            row.iloc[0]["Viewed"]
+        )
+
+        if viewed == "Yes":
+
+            st.warning(
+                """
+                Assignment already viewed.
+
+                Please contact organizer.
+                """
+            )
+
+        else:
+
+            assigned = (
+                row.iloc[0]
+                ["AssignedPerson"]
+            )
+
+            st.success(
+                f"""
+                ?? Your Secret Santa is:
+
+                {assigned}
+                """
+            )
+
+            df.loc[
+                idx,
+                "Viewed"
+            ] = "Yes"
+
+            df.to_excel(
+                FILE,
+                index=False
+            )
+
+            st.balloons()
