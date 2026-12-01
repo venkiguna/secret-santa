@@ -7,7 +7,7 @@ ASSIGNMENT_FILE = "data/assignments.xlsx"
 GIF_FILE = "assets/christmas.gif"
 
 st.set_page_config(
-    page_title="Secret Santa 2026",
+    page_title="Let the Magic Begin: Secret Santa Lucky Draw",
     layout="centered"
 )
 
