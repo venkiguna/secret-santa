@@ -1,11 +1,12 @@
 import streamlit as st
 import pandas as pd
-import base64
 import os
+import base64
 
-# -----------------------------
+# --------------------------
 # CONFIG
-# -----------------------------
+# --------------------------
+
 ASSIGNMENT_FILE = "data/assignments.xlsx"
 GIF_FILE = "assets/christmas.gif"
 
@@ -14,106 +15,165 @@ st.set_page_config(
     layout="centered"
 )
 
-
-# -----------------------------
+# --------------------------
 # BACKGROUND GIF
-# -----------------------------
-def set_background():
-    try:
-        with open(GIF_FILE, "rb") as f:
-            data = f.read()
+# --------------------------
 
-        b64 = base64.b64encode(data).decode()
+def add_bg_gif():
 
-        st.markdown(
-            f"""
-            <style>
+    if not os.path.exists(GIF_FILE):
+        st.error(f"GIF not found: {GIF_FILE}")
+        return
 
-            .stApp {{
-                background: url("data:image/gif;base64,{b64}");
-                background-size: cover;
-                background-position: center;
-                background-repeat: no-repeat;
-                background-attachment: fixed;
-            }}
+    with open(GIF_FILE, "rb") as file:
+        contents = file.read()
 
-            header {{
-                visibility: hidden;
-            }}
+    data_url = base64.b64encode(contents).decode("utf-8")
 
-            footer {{
-                visibility: hidden;
-            }}
+    st.markdown(
+        f"""
+        <style>
 
-            #MainMenu {{
-                visibility: hidden;
-            }}
+        .stApp {{
+            background-image: url("data:image/gif;base64,{data_url}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }}
 
-            [data-testid="stToolbar"] {{
-                display: none;
-            }}
+        #MainMenu {{
+            visibility: hidden;
+        }}
 
-            .glass-card {{
-                background: rgba(0,0,0,0.65);
-                padding: 25px;
-                border-radius: 15px;
-                margin-bottom: 20px;
-            }}
+        footer {{
+            visibility: hidden;
+        }}
 
-            .glass-card h1 {{
-                color: white;
-                text-align: center;
-            }}
+        header {{
+            visibility: hidden;
+        }}
 
-            .glass-card p {{
-                color: white;
-                text-align: center;
-                font-size: 18px;
-            }}
+        [data-testid="stToolbar"] {{
+            display:none;
+        }}
 
-            </style>
-            """,
-            unsafe_allow_html=True,
-        )
+        /* Main glass card */
 
-    except Exception as e:
-        st.error(f"Unable to load GIF: {e}")
+        .glass {{
+            background: rgba(0,0,0,0.65);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(8px);
+        }}
 
+        /* Labels */
 
-set_background()
+        .stTextInput label {{
+            color: white !important;
+            font-size: 22px !important;
+            font-weight: 700 !important;
+            text-shadow: 2px 2px 4px black !important;
+        }}
 
-# -----------------------------
+        /* Input Boxes */
+
+        .stTextInput input {{
+            background: rgba(0,0,0,0.75) !important;
+            color: white !important;
+            border: 2px solid white !important;
+            border-radius: 12px !important;
+            font-size: 18px !important;
+            font-weight: bold !important;
+        }}
+
+        /* Placeholder */
+
+        .stTextInput input::placeholder {{
+            color: #dddddd !important;
+        }}
+
+        /* Button */
+
+        .stButton button {{
+            background-color: #d62828 !important;
+            color: white !important;
+            font-size: 18px !important;
+            font-weight: bold !important;
+            border-radius: 10px !important;
+            border: 2px solid white !important;
+            padding: 10px 20px !important;
+        }}
+
+        .stButton button:hover {{
+            background-color: #ff4d4d !important;
+        }}
+
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+add_bg_gif()
+
+# --------------------------
 # HEADER
-# -----------------------------
+# --------------------------
 
 st.markdown(
     """
-    <div class="glass-card">
-        <h1>Secret Santa 2026</h1>
-        <p>
-        Enter your Name, Email ID and Department
-        to reveal your Secret Santa assignment.
+    <div class="glass">
+        <h1 style="
+            color:white;
+            text-align:center;
+            font-size:52px;
+            margin-bottom:15px;
+        ">
+            ?? Secret Santa 2026 ??
+        </h1>
+
+        <p style="
+            color:white;
+            text-align:center;
+            font-size:22px;
+            font-weight:600;
+        ">
+            Enter your Name, Email ID and Department
+            to reveal your Secret Santa assignment.
         </p>
     </div>
     """,
-    unsafe_allow_html=True,
+    unsafe_allow_html=True
 )
 
-# -----------------------------
+# --------------------------
 # INPUTS
-# -----------------------------
+# --------------------------
 
-name = st.text_input("Name")
+st.markdown(
+    "<h3 style='color:white;'>?? NAME</h3>",
+    unsafe_allow_html=True
+)
+name = st.text_input("", key="name")
 
-email = st.text_input("Email ID")
+st.markdown(
+    "<h3 style='color:white;'>?? EMAIL ID</h3>",
+    unsafe_allow_html=True
+)
+email = st.text_input("", key="email")
 
-department = st.text_input("Department")
+st.markdown(
+    "<h3 style='color:white;'>?? DEPARTMENT</h3>",
+    unsafe_allow_html=True
+)
+department = st.text_input("", key="department")
 
-# -----------------------------
+# --------------------------
 # BUTTON
-# -----------------------------
+# --------------------------
 
-if st.button("Reveal My Assignment"):
+if st.button("?? Reveal My Assignment"):
 
     if not name.strip():
         st.warning("Please enter Name")
@@ -133,82 +193,66 @@ if st.button("Reveal My Assignment"):
 
             df = pd.read_excel(ASSIGNMENT_FILE)
 
-            required_columns = [
-                "Name",
-                "Email",
-                "Department",
-                "Assigned_To"
+            result = df[
+                (
+                    df["Name"]
+                    .astype(str)
+                    .str.strip()
+                    .str.lower()
+                    ==
+                    name.strip().lower()
+                )
+                &
+                (
+                    df["Email"]
+                    .astype(str)
+                    .str.strip()
+                    .str.lower()
+                    ==
+                    email.strip().lower()
+                )
+                &
+                (
+                    df["Department"]
+                    .astype(str)
+                    .str.strip()
+                    .str.lower()
+                    ==
+                    department.strip().lower()
+                )
             ]
 
-            missing = [
-                col
-                for col in required_columns
-                if col not in df.columns
-            ]
+            if result.empty:
 
-            if missing:
                 st.error(
-                    f"Missing columns: {', '.join(missing)}"
+                    "No matching participant found."
                 )
 
             else:
 
-                result = df[
-                    (
-                        df["Name"]
-                        .astype(str)
-                        .str.strip()
-                        .str.lower()
-                        ==
-                        name.strip().lower()
-                    )
-                    &
-                    (
-                        df["Email"]
-                        .astype(str)
-                        .str.strip()
-                        .str.lower()
-                        ==
-                        email.strip().lower()
-                    )
-                    &
-                    (
-                        df["Department"]
-                        .astype(str)
-                        .str.strip()
-                        .str.lower()
-                        ==
-                        department.strip().lower()
-                    )
-                ]
+                recipient = result.iloc[0]["Assigned_To"]
 
-                if result.empty:
+                st.markdown(
+                    f"""
+                    <div class="glass">
+                        <h2 style="
+                            color:#FFD700;
+                            text-align:center;
+                        ">
+                            Your Secret Santa Recipient
+                        </h2>
 
-                    st.error(
-                        "No matching participant found."
-                    )
-
-                else:
-
-                    recipient = result.iloc[0]["Assigned_To"]
-
-                    st.markdown(
-                        f"""
-                        <div class="glass-card">
-                            <h1>
-                                Your Secret Santa Recipient
-                            </h1>
-
-                            <h1 style="
-                                color:#FFD700;
-                                font-size:48px;
-                            ">
-                                {recipient}
-                            </h1>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
+                        <h1 style="
+                            color:white;
+                            text-align:center;
+                            font-size:60px;
+                        ">
+                            {recipient}
+                        </h1>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
 
         except Exception as e:
             st.error(str(e))
