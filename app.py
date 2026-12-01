@@ -85,11 +85,11 @@ add_bg_gif()
 st.markdown(
     """
     <div class="glass">
-        <h1 style="text-align:center;">
+        <h1 style="text-align:center;color:white;">
         ?? Secret Santa 2026 ??
         </h1>
 
-        <p style="text-align:center;">
+        <p style="text-align:center;color:white;">
         Enter your Name, Email ID and Department
         to reveal your Secret Santa assignment.
         </p>
@@ -97,8 +97,6 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
-
-st.write("")
 
 # ----------------------------
 # INPUTS
